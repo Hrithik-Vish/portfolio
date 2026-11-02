@@ -22,7 +22,15 @@
 (function() {
   var d = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || location.hash) return;
+  // Page-section hashes (old links like /#contact) are cleaned up and the intro still plays.
+  // Any other hash is a project link (e.g. /#geocoderz) and opens the project straight away.
+  var sections = ['top', 'about', 'projects', 'achievements', 'skills', 'contact'];
+  var id = location.hash.slice(1);
+  if (id && sections.indexOf(id) !== -1) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    id = '';
+  }
+  if (reduce || id) return;
   d.classList.add('intro-pending');
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);

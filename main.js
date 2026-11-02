@@ -700,3 +700,21 @@
     if (e.key === 'Escape') closeModal();
   });
 })();
+
+/* ---------- In-page section links: scroll smoothly without writing #hash into the URL ----------
+   Keeps the address clean, so a reload always replays the intro. Project links (#geocoderz, ...)
+   have no matching element, so they fall through to the project router above. */
+(function() {
+  document.addEventListener('click', function(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    if (id === 'top') window.scrollTo({ top: 0 });
+    else target.scrollIntoView();
+  });
+})();
