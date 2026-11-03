@@ -37,6 +37,68 @@
 })();
 </script>
 <link rel="stylesheet" href="style.css">
+<!-- AI-JSONLD:START -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://portfolio-hrithik-vishs-projects.vercel.app/#person",
+      "name": "Hrithik Vishwakarma",
+      "url": "https://portfolio-hrithik-vishs-projects.vercel.app/",
+      "email": "mailto:hrithik.hv10@gmail.com",
+      "jobTitle": "Computer Engineering student",
+      "description": "Backend-focused Computer Engineering student building geospatial and automation systems from the ground up.",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "Thakur College of Engineering and Technology, Mumbai"
+      },
+      "sameAs": [
+        "https://github.com/Hrithik-Vish",
+        "https://linkedin.com/in/hrithik-vish"
+      ],
+      "knowsAbout": [
+        "C++",
+        "Java",
+        "Python",
+        "JavaScript",
+        "FastAPI",
+        "REST APIs",
+        "Testing",
+        "PostgreSQL",
+        "PostGIS",
+        "Supabase",
+        "Git",
+        "GitHub Actions"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "GeoCoderZ",
+      "description": "Finds the real place behind vague location names in Indian incident reports.",
+      "author": {
+        "@id": "https://portfolio-hrithik-vishs-projects.vercel.app/#person"
+      },
+      "codeRepository": "https://github.com/Hrithik-Vish/GeoCoderZ",
+      "keywords": "FastAPI, spaCy, PostGIS, Supabase, React-Leaflet",
+      "creativeWorkStatus": "complete"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "ScrollPing",
+      "description": "A bot that watches manga and novel sites and alerts readers on Telegram when a new chapter is out.",
+      "author": {
+        "@id": "https://portfolio-hrithik-vishs-projects.vercel.app/#person"
+      },
+      "codeRepository": "https://github.com/Hrithik-Vish/ScrollPing",
+      "keywords": "Python, PostgreSQL, Supabase, Telegram Bot API, GitHub Actions",
+      "creativeWorkStatus": "in progress"
+    }
+  ]
+}
+</script>
+<!-- AI-JSONLD:END -->
 </head>
 <body>
 
@@ -284,5 +346,96 @@
 
 <script src="projects.js"></script>
 <script src="main.js"></script>
+<!-- AI-SUMMARY:START -->
+<noscript>
+<section id="plain-text-summary" aria-label="Plain-text summary">
+<h2>Plain-text summary of this portfolio</h2>
+<p>This section is a plain-text copy of the page for crawlers and tools that do not run JavaScript. It is shown only when JavaScript is off, and it matches the visible page. Summary last updated: 2 November 2026.</p>
+<h3>Person</h3><ul>
+<li>Name: Hrithik Vishwakarma</li><li>Headline: Backend-focused Computer Engineering student building geospatial and automation systems from the ground up.</li><li>Availability: Open to backend / database engineering internships and entry-level jobs.</li>
+<li>Currently building: ScrollPing orchestration + Telegram delivery</li><li>Currently learning: Docker + CI/CD, to deploy ScrollPing</li><li>Currently solving: NeetCode 150 (currently Binary Search)</li>
+<li>About: Builds end-to-end systems by working backward from real constraints: database design, server-side logic, and the automation that ties it together. Currently active in competitive hackathons and working through NeetCode 150 to sharpen fundamentals.</li>
+<li>Education: BE Computer Engineering, Thakur College of Engineering and Technology, Mumbai. CGPA 8.70 (Semesters 1 to 4). Currently in Semester 5.</li>
+<li>Email: <a href="mailto:hrithik.hv10@gmail.com">hrithik.hv10@gmail.com</a></li><li>Phone: 8104288653</li>
+<li>GitHub: <a href="https://github.com/Hrithik-Vish">https://github.com/Hrithik-Vish</a></li><li>LinkedIn: <a href="https://linkedin.com/in/hrithik-vish">https://linkedin.com/in/hrithik-vish</a></li>
+<li>Resume (PDF): <a href="https://portfolio-hrithik-vishs-projects.vercel.app/resume.pdf">https://portfolio-hrithik-vishs-projects.vercel.app/resume.pdf</a></li></ul>
+<h3>Skills</h3><ul><li>Languages: C++, Java, Python, JavaScript</li><li>Backend: FastAPI, REST APIs, Testing</li><li>Databases: PostgreSQL, PostGIS, Supabase</li><li>Tools: Git, GitHub Actions</li></ul>
+<h3>Achievements</h3><ul><li>Smart India Hackathon 2026, Internal Round: Lead, backend owner, and architect for a 6-person group building GeoCoderZ.</li><li>Mumbai Hacks 2025: Led a 3-person team to Round 2 of 20,000+ registrations; owned product direction and DB design for Hisab-Kitab.</li><li>Jaipur Cybrathon: Led a 3-person team into the Round 2 in-person round, among the few shortlisted nationally.</li><li>Hackarena 2.0: Advanced to Round 2 Zonals; refined product scope from judge and mentor feedback.</li></ul>
+<h3>Projects</h3>
+<article><h4>GeoCoderZ</h4><ul>
+<li>Status: complete</li><li>Summary: Finds the real place behind vague location names in Indian incident reports.</li><li>Stack: FastAPI, spaCy, PostGIS, Supabase, React-Leaflet</li>
+<li>Key numbers: 2813→1391ms repeat-lookup latency; 780K+ gazetteer rows; 121K+ alternate names; 21 automated tests</li>
+<li>Plain-language description: Incident reports often mention a place by name, but many towns share the same name. GeoCoderZ works out which one is meant and puts it on the map. Instead of just guessing the biggest town, it looks at clues like the region mentioned and which places are nearby. Places it has looked up before come back about twice as fast. When it isn’t sure, it says so and gives a reason, instead of showing a wrong location with confidence.</li>
+<li>Technical description: Automatically identifies the correct location from ambiguous incident reports — like two towns sharing a name — through a four-stage pipeline backed by a 780K+ row gazetteer. A two-level cache cuts repeat-lookup time roughly in half, and a scoring engine weighs regional context over guessing by population alone.</li>
+<li>Technical description: Schema: 6-table PostgreSQL/PostGIS design with a 121K+ row alternate-name table feeding candidate lookup. Disambiguation scoring combines region hints, spatial proximity, and population priors, with confidence capped on unsupported matches — verified by a 21-case automated test suite (unit + live integration). Out-of-scope queries degrade gracefully via a local-to-Nominatim fallback, returning a stated reason instead of a silently wrong coordinate.</li>
+<li>Problem: Incident reports name towns and landmarks without enough context to say which place is meant, and many names are shared by several places.</li><li>Constraint: A wrong match is worse than admitting doubt, so every answer needs a confidence and a reason. It also had to run against a 780K+ row local gazetteer without leaning on an external geocoder.</li><li>Decision: Check two caches first, then the local gazetteer, and use India-scoped Nominatim only as a fallback (failed lookups are not cached). Ambiguous names are scored on population, proximity and region hints, not “biggest wins”.</li><li>Result: Repeat-lookup latency went from 2813 ms to 1391 ms, and a 21-case test suite covers unit and live paths. The GeoMapAI screenshots show a real run: 19 places found, 12 resolved, 7 flagged for review.</li>
+<li>Live demo: <a href="https://place-name-queries.vercel.app/">https://place-name-queries.vercel.app/</a></li>
+<li>GitHub: <a href="https://github.com/Hrithik-Vish/GeoCoderZ">https://github.com/Hrithik-Vish/GeoCoderZ</a></li>
+<li>Image: GeoMapAI workspace after a run: 19 locations found, 12 resolved, 7 need review, 73% average confidence</li>
+<li>Image: GeoMapAI map view with 12 resolved locations plotted across India</li>
+<li>Image: GeoMapAI landing page: find every affected place without reading every report</li>
+<li>Image: GeoCoderZ backend request flowchart</li>
+</ul>
+<h5>Flowchart: Request flow</h5><p>What happens to every text sent to POST /resolve, one place name at a time.</p><ol>
+<li>POST /resolve (built): Receives the text and logs a resolution_requests row (position tracking starts here). spaCy then pulls out the place-name spans.</li>
+<li>[for each extracted name]</li>
+<li>Fast-path check [cache level 1] (built): Looks the raw name up in the raw_name_fast_path view. Continues on: miss.</li>
+<li>Branch: hit: Use the stored result directly. Skips cleanup, lookup and disambiguation.</li>
+<li>rapidfuzz cleanup (built): Normalizes spelling and matches known aliases.</li>
+<li>Resolved-places check [cache level 2] (built): Does the cleaned name already exist in resolved_places? Continues on: miss.</li>
+<li>Branch: hit: Reuse the existing resolution. Skips lookup and disambiguation, and writes a new raw_name_aliases row.</li>
+<li>Local GeoNames lookup (built): Searches the local 780K+ row gazetteer first. Continues on: not found.</li>
+<li>Branch: found: Skips the fallback and goes straight to disambiguation.</li>
+<li>Nominatim fallback [India-scoped] (built): Only used when the local lookup finds nothing. Continues on: found.</li>
+<li>Branch: not found: Marks this one name as failed. It is not cached, so it gets a fresh retry next time.</li>
+<li>Disambiguate &amp; store (built): Scores the candidates by population, proximity and region hints, and returns a confidence and a reason. Then writes a new resolved_places row, followed by a new raw_name_aliases row.</li>
+<li>[all names done]</li>
+<li>Response assembly (built): Combines every name’s result using its original position in the text, and returns JSON per the API contract.</li>
+</ol>
+</article>
+<article><h4>ScrollPing</h4><ul>
+<li>Status: in progress</li><li>Summary: A bot that watches manga and novel sites and alerts readers on Telegram when a new chapter is out.</li><li>Stack: Python, PostgreSQL, Supabase, Telegram Bot API, GitHub Actions</li>
+<li>Key numbers: 51h empirical IP-block test; 18 scheduled runs; 6/6 target sites, 100% success; Free tier-only by design</li>
+<li>Plain-language description: Fans of manga, manhwa and web novels keep refreshing sites to check for new chapters. ScrollPing checks many of those sites automatically, and it’s being built to run on a schedule and send a Telegram message when a followed series updates. It’s designed to run entirely on free services, and one broken website can’t stop it from checking the others. Before building it this way, a 51-hour test confirmed that free hosting wouldn’t get blocked by those sites. It worked on all 6, every time.</li>
+<li>Technical description: A scraper and Telegram bot being built to track manga/manhwa/novel releases across multiple sites and notify subscribers, designed to run entirely on free-tier infrastructure. A 51-hour empirical test (18 scheduled runs) confirmed free GitHub Actions infra wouldn’t get IP-blocked — 100% success across all 6 target sites, no paid proxy needed.</li>
+<li>Technical description: Schema models fractional chapter numbers (e.g. 66.5) and per-user subscriptions, batched to stay within free-tier rate limits. Validated infra choice empirically: a 51-hour test across 18 scheduled runs confirmed zero IP-blocking on free GitHub Actions across all 6 target sites — ruling out the need for a paid anti-bot proxy. Network/DB failures retry with backoff; per-site isolation means one broken source never halts the run.</li>
+<li>Problem: Readers keep revisiting several manga, manhwa and novel sites to check whether a new chapter is out.</li><li>Constraint: Free-tier services only, and third-party sites that can change or fail at any time.</li><li>Decision: Test before paying: a 51-hour, 18-run test on free GitHub Actions showed no IP blocking on 6 sites, so no paid proxy. Each site is fetched and parsed on its own with retries, so one broken site does not stop the rest.</li><li>Status detail: In progress. Built: fetch with retry, parsing for 4 sites, comparison against the database, novel updates, subscriber lookup and run logs. Still to be made: the scheduled run, Telegram delivery, the remaining parsers and the user-facing flow.</li>
+<li>GitHub: <a href="https://github.com/Hrithik-Vish/ScrollPing">https://github.com/Hrithik-Vish/ScrollPing</a></li>
+<li>Image: ScrollPing logo marked in development</li>
+<li>Image: ScrollPing backend pipeline flowchart, built and planned steps</li>
+<li>Image: ScrollPing planned user flow flowchart</li>
+</ul>
+<h5>Flowchart: Backend pipeline</h5><p>One scraper run, from schedule to notifications. Solid boxes are built; dashed boxes are still to be made. Later (V2): a per-site pass/fail table to spot sites that keep failing, and multi-language MangaDex support.</p><ol>
+<li>Scheduled trigger (planned, not built yet): A GitHub Actions cron job, with pytest and CI/CD gating every deploy. Free-tier IP viability is already tested: 6 sites, 100% pass.</li>
+<li>main.py starts (built): Loads each site’s parse rules once, reads the site list from the websites table, and opens a scraper_logs row marked “fail” until the run finishes.</li>
+<li>Branch: if the log insert fails: Abort and alert. To be made; not handled yet.</li>
+<li>[for each site]</li>
+<li>Fetch the page (built): fetch_html wrapped in retry(), with a User-Agent always set.</li>
+<li>Branch: retries exhausted: Returns an empty list for this site. Non-fatal: it is tried again next run.</li>
+<li>Parse chapter links (built): HTML sites (asura, hivetoons, kunmanga, vortex): a keyword and number regex returns candidate chapter links.</li>
+<li>Branch: to be made: MangaDex JSON dispatch, and BeautifulSoup selectors for mgeko.</li>
+<li>Compare with the database (built): Fetches this site’s tracked novels. A pure function (no I/O) then matches links to novels, extracts chapter numbers, keeps the highest per novel, and diffs against a snapshot of each novel’s latest chapter.</li>
+<li>Branch: nothing parsed, or fetch fails: Returns an empty list for this site.</li>
+<li>[all sites done]</li>
+<li>Update the novels table (built): One batched update with every novel that has a newer chapter.</li>
+<li>Branch: if the update fails: The run ends and its scraper_logs row stays “fail”.</li>
+<li>Find subscribers (built): Builds a lookup by novel_id, then one bulk Supabase query for users with reading_status = “reading”, including their telegram_user_id.</li>
+<li>Batch and send Telegram messages (planned, not built yet): Group the updates per user and send one message each.</li>
+<li>Branch: if a send fails: Retry and failure handling is still to be made. Today a missed ping would be a silent miss.</li>
+<li>Mark the run successful (built): scraper_logs flips to “success” as the very last step of the run.</li>
+</ol>
+<h5>Flowchart: User flow (planned)</h5><p>How a reader would use ScrollPing. Most of this is still to be made; the scraper behind it is the part that exists today. Later (V2): scaling beyond solo use to hundreds of users, more than 6 supported sites, and multi-language chapters.</p><ol>
+<li>Landing page (planned, not built yet): What ScrollPing does, which sites it supports, and a Start button.</li>
+<li>Sign up and link Telegram (planned, not built yet): The user opens the bot, and the bot captures their telegram_user_id into the users table. Returning users just log in.</li>
+<li>Dashboard: my tracked novels (planned, not built yet): Search or browse novels across the 6 supported sites, request one that is missing, choose a reading status, pause, or unsubscribe.</li>
+<li>user_subscriptions table [database] (built): Stores user_id, novel_id and reading_status. Every scraper run reads it, and only “reading” novels get pings.</li>
+<li>Scraper run (built): The backend pipeline checks each site for new chapters. Continues on: new chapter found.</li>
+<li>Telegram ping (planned, not built yet): One batched message per user with the novel, chapter number and link. If nothing is new, nothing is sent.</li>
+<li>The reader reacts (planned, not built yet): Tap the link to read on the source site, ignore it (the next run only pings newer chapters), or use bot buttons to mute, mark as read, or change status.</li>
+</ol>
+</article>
+</section>
+</noscript>
+<!-- AI-SUMMARY:END -->
 </body>
 </html>
