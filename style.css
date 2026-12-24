@@ -745,32 +745,45 @@ button:focus-visible {
   border-radius: 2px;
 }
 
-/* ---------- Intro typing ---------- */
-h1.hero-name { position: relative; }
-.name-ghost { visibility: hidden; }
-.name-typed { position: absolute; inset: 0; }
-.name-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 2px;
-  background: var(--accent);
-  vertical-align: -0.12em;
-  animation: cursor-blink 0.9s steps(1) infinite;
-}
-@keyframes cursor-blink { 50% { opacity: 0; } }
-
+/* ---------- Boot intro ---------- */
 nav { transition: opacity 0.6s ease, background-color 0.25s ease, border-color 0.25s ease; }
 body > section, body > footer { transition: opacity 0.7s ease; }
-
 html.intro-pending { overflow: hidden; }
-html.intro-pending .hero-tagline,
-html.intro-pending .hero-links,
-html.intro-pending .hero-status,
-html.intro-pending .hero-now { animation-play-state: paused; }
+html.intro-pending:not(.booting) .hero .wrap > * { visibility: hidden; }
 html.intro-pending nav { opacity: 0; pointer-events: none; }
 html.intro-pending body > section,
 html.intro-pending body > footer { opacity: 0; }
+html.booting h1.hero-name { position: relative; z-index: 1001; animation: none; }
+.boot-screen { position: fixed; inset: 0; z-index: 1000; background: var(--bg); transition: opacity 0.5s ease; }
+.boot-log {
+  position: fixed; top: 0; z-index: 1001; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  font: 14px/1.6 var(--font-mono); color: var(--text-secondary); white-space: nowrap;
+  -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px);
+  transition: opacity 0.4s ease;
+}
+.boot-log div { flex: none; animation: boot-up 0.12s ease-out; }
+.boot-log i { font-style: normal; font-size: 12px; color: var(--text-muted); margin-right: 1ch; }
+.boot-log b { font-weight: 500; color: var(--accent); margin-right: 1ch; }
+.boot-log b.wait { color: var(--text-muted); }
+.boot-log .say { font-size: 20px; color: var(--text-primary); margin-top: 4px; }
+.boot-screen.out, .boot-log.out { opacity: 0; pointer-events: none; }
+.boot-skip {
+  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 1002;
+  font: 13px var(--font-mono); color: var(--text-secondary); background: var(--bg);
+  border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+.boot-cursor { display: inline-block; width: 0; position: relative; }
+.boot-cursor::after { content: '_'; position: absolute; left: 0; bottom: 0; color: var(--accent); animation: cursor-blink 0.8s steps(1) infinite; }
+.boot-rest { visibility: hidden; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+@keyframes boot-up { from { opacity: 0; transform: translateY(5px); } }
+.hero .rise > :not(.hero-name) { animation: boot-up 0.45s ease-out both; }
+.hero .rise > :nth-child(3) { animation-delay: 0.06s; }
+.hero .rise > :nth-child(4) { animation-delay: 0.12s; }
+.hero .rise > :nth-child(5) { animation-delay: 0.18s; }
+.hero .rise > :nth-child(6) { animation-delay: 0.24s; }
+.hero .rise > .hero-name { animation: none; }
 
 /* ---------- Project detail view ---------- */
 html.detail-open { overflow: hidden; }

@@ -34,6 +34,141 @@
 */
 window.PROJECTS = [
   {
+    id: 'scrollping',
+    title: 'ScrollPing',
+    badge: 'live',
+    oneLiner: 'A free Telegram bot that messages you when a manga, manhwa or manhua you follow gets a new chapter.',
+    stats: [
+      { value: '9', label: 'supported sites' },
+      { value: '30 days', label: 'burn-in before release' },
+      { value: '732', label: 'scraper runs in burn-in' },
+      { value: '419', label: 'test alerts sent' }
+    ],
+    tags: ['Python', 'BeautifulSoup', 'PostgreSQL', 'Supabase', 'Telegram Bot API', 'GitHub Actions', 'Docker'],
+    simple:
+      'Readers of manga, manhwa and manhua keep refreshing sites to see if a new chapter is out. With ScrollPing you ' +
+      'paste a link to a series into a Telegram bot, and it messages you when a new chapter appears, with a link to ' +
+      'the original site. Sites are checked about every hour, and trouble on one site does not stop the others.',
+    technical: [
+      'Two programs share one Supabase database: an <strong>hourly scraper</strong> on GitHub Actions and an ' +
+        '<strong>always-on bot</strong> on Render, both on free tiers.',
+      'Alerts go into a <strong>database queue</strong> before a chapter is marked as seen, so a crash does not lose ' +
+        'them. Rows are claimed with <code>FOR UPDATE SKIP LOCKED</code>, retried on failure and recovered if a run dies ' +
+        'halfway. Early-access chapters are timed per reader.',
+      'Each site has its own health status, with admin alerts, a daily digest and outage notices to followers. ' +
+        'The code went through a security audit before release and is covered by automated tests run on every push.'
+    ],
+    gallery: [
+      { src: 'images/scrollping-start.webp', thumb: 'images/thumb-scrollping-start.webp', label: 'Starting the bot',
+        alt: 'ScrollPing welcome message in Telegram' },
+      { src: 'images/scrollping-add.webp', thumb: 'images/thumb-scrollping-add.webp', label: 'Following a series',
+        alt: 'Adding a series to ScrollPing by pasting its link' },
+      { src: 'images/scrollping-alert.webp', thumb: 'images/thumb-scrollping-alert.webp', label: 'A new chapter alert',
+        alt: 'ScrollPing new chapter alert in Telegram' }
+    ],
+    caseStudy: {
+      problem: 'Readers keep revisiting several manga, manhwa and manhua sites to check whether a new chapter is out.',
+      constraint: 'Free-tier services only, and third-party sites that can change, block or fail at any time.',
+      decision: 'Write every alert to a queue before marking the chapter as seen, and fetch and parse each site on its own, so one broken site or a crashed run does not take the rest with it.',
+      result: 'A 30-day burn-in on 3 test accounts had no missed, wrongful or early alerts. Core delivery passed, with exceptions: two sites were blocked for days, and a setup mistake of mine stopped runs for 5.5 hours. Released in December 2026.'
+    },
+    diagrams: [
+      {
+        id: 'backend',
+        label: 'Scraper run',
+        caption: 'One hourly run, from trigger to alerts.',
+        nodes: [
+          { io: true, title: 'Hourly trigger', sub: 'cron-job.org starts a GitHub Actions workflow.' },
+          { title: 'Open the run log and tidy the queue', sub: 'Recovers rows a dead run left half-sent, cancels ended subscriptions and expires stale alerts.' },
+          { divider: 'for each site' },
+          { title: 'Fetch and parse', sub: 'Retries temporary failures, then reads chapter links and lock state.',
+            exit: { label: 'site fails', tone: 'warn', text: 'Marked as failed. The other sites carry on.' } },
+          { title: 'Compare with the database', sub: 'Finds chapters newer than the last one seen.' },
+          { divider: 'all sites done' },
+          { title: 'Queue, then update', sub: 'One queue row per chapter and reader is inserted before the series is updated.' },
+          { title: 'Claim and send', sub: 'Due rows are claimed, sent through Telegram and acknowledged one by one.',
+            exit: { label: 'send fails', tone: 'warn', text: 'The row stays in the queue and is retried.' } },
+          { io: true, title: 'Health and notices', sub: 'Alerts the admin about failing sites, tells followers about long outages and closes the run log.' }
+        ]
+      },
+      {
+        id: 'user-flow',
+        label: 'User flow',
+        caption: 'How a reader uses ScrollPing.',
+        nodes: [
+          { io: true, title: 'Open the bot', sub: 'Tapping Start in Telegram is the whole sign-up.' },
+          { title: 'Paste a link', sub: '/add with a series or chapter link from a supported site.' },
+          { title: 'Manage', sub: 'List or remove series, change reading status and early-access settings, or send feedback.' },
+          { io: true, title: 'Get pinged', sub: 'New chapters arrive in one message, with links to the original site.' }
+        ]
+      }
+    ],
+    links: [
+      { label: 'Website \u2197', contact: 'scrollping-site' },
+      { label: 'Telegram bot \u2197', contact: 'scrollping-bot' },
+      { label: 'Public repo \u2197', contact: 'scrollping-github' }
+    ]
+  },
+  {
+    id: 'crashlab',
+    title: 'CrashLab',
+    badge: 'hackathon \u00b7 CodeOlympics',
+    oneLiner: 'Crashes a small database on purpose to find the bugs that lose your data.',
+    stats: [
+      { value: '6', label: 'switchable bugs' },
+      { value: '100K', label: 'seeded cases, fixed store: no failures' },
+      { value: '106K', label: 'exhaustive crash cases' },
+      { value: '163\u21922', label: 'ops after shrinking one failure' }
+    ],
+    tags: ['TypeScript', 'Node.js', 'React', 'Vitest'],
+    simple:
+      'When a computer crashes mid-save, a database can lose or damage data it said was safe. CrashLab runs a small ' +
+      'database on a pretend disk, crashes it at chosen moments and checks what survived. When something breaks, it ' +
+      'cuts the steps down to the fewest that still show the problem, so it is easy to understand.',
+    technical: [
+      'A deterministic test harness for a <strong>write-ahead-log</strong> key-value store. The simulated disk can ' +
+        'drop, reorder or tear writes that were not yet synced, and the same seed always gives the same run.',
+      'I built the test machinery: <strong>generator, runner, shrinker, statistics and CLI</strong>. My teammate built ' +
+        'the system under test. Passing these finite searches is not a proof of correctness.'
+    ],
+    gallery: [
+      { src: 'images/crashlab-replay.webp', thumb: 'images/thumb-crashlab-replay.webp', label: 'Replaying a crash',
+        alt: 'CrashLab Replay screen showing writes across the database files' },
+      { src: 'images/crashlab-compare.webp', thumb: 'images/thumb-crashlab-compare.webp', label: 'Bug against fix',
+        alt: 'CrashLab Compare screen showing a failing and a passing run' },
+      { src: 'images/crashlab-stats.webp', thumb: 'images/thumb-crashlab-stats.webp', label: 'Failure rates',
+        alt: 'CrashLab statistics screen with failure rates per bug' },
+      { src: 'images/crashlab-run.webp', thumb: 'images/thumb-crashlab-run.webp', label: 'Start screen',
+        alt: 'CrashLab start screen with sample traces' }
+    ],
+    caseStudy: {
+      problem: 'Durability bugs only show up if a crash lands at exactly the wrong moment, so normal tests rarely catch them.',
+      constraint: 'Every failure has to be reproducible from a seed, with no real disk, clock or randomness inside the database being tested.',
+      decision: 'Put the whole store on a simulated disk behind one pure function, then search many seeded workloads and shrink each failure.',
+      result: 'All 6 planted bugs are found in multi-crash runs, and no failures were found in the fixed store across 100,000 seeded cases.'
+    },
+    diagrams: [
+      {
+        id: 'loop',
+        label: 'Test loop',
+        caption: 'What happens for each seed.',
+        nodes: [
+          { io: true, title: 'Seed', sub: 'Decides the whole run.' },
+          { title: 'Generate a workload', sub: 'Operations plus the points where the disk crashes.' },
+          { title: 'Run on the fake disk', sub: 'Unsynced writes may be dropped, reordered or torn.' },
+          { title: 'Recover and check', sub: 'Compares what survived with what the store had confirmed.',
+            exit: { label: 'all rules hold', tone: 'good', text: 'Move on to the next seed.' }, arrow: 'failure' },
+          { title: 'Shrink', sub: 'Removes steps and crashes while the same failure still happens.' },
+          { io: true, title: 'Minimal trace', sub: 'Replayable in the web app, with a plain-words explanation.' }
+        ]
+      }
+    ],
+    links: [
+      { label: 'Live demo \u2197', contact: 'crashlab-demo' },
+      { label: 'GitHub \u2197', contact: 'crashlab-github' }
+    ]
+  },
+  {
     id: 'geocoderz',
     title: 'GeoCoderZ',
     badge: null,
@@ -119,120 +254,6 @@ window.PROJECTS = [
     links: [
       { label: 'Live demo \u2197', contact: 'geocoderz-demo' },
       { label: 'GitHub \u2197', contact: 'geocoderz-github' }
-    ]
-  },
-  {
-    id: 'scrollping',
-    title: 'ScrollPing',
-    badge: 'in progress',
-    oneLiner: 'A bot that watches manga and novel sites and alerts readers on Telegram when a new chapter is out.',
-    stats: [
-      { value: '51h', label: 'empirical IP-block test' },
-      { value: '18', label: 'scheduled runs' },
-      { value: '6/6', label: 'target sites, 100% success' },
-      { value: 'Free', label: 'tier-only by design' }
-    ],
-    tags: ['Python', 'PostgreSQL', 'Supabase', 'Telegram Bot API', 'GitHub Actions'],
-    simple:
-      'Fans of manga, manhwa and web novels keep refreshing sites to check for new chapters. ' +
-      'ScrollPing checks many of those sites automatically, and it\u2019s being built to run on a schedule ' +
-      'and send a Telegram message when a followed series updates. It\u2019s designed to run entirely on free ' +
-      'services, and one broken website can\u2019t stop it from checking the others. Before building it this way, ' +
-      'a 51-hour test confirmed that free hosting wouldn\u2019t get blocked by those sites. It worked on all 6, ' +
-      'every time.',
-    technical: [
-      'A scraper and Telegram bot being built to track manga/manhwa/novel releases across multiple sites and ' +
-        'notify subscribers, designed to run entirely on free-tier infrastructure. A 51-hour empirical test ' +
-        '(18 scheduled runs) confirmed free GitHub Actions infra wouldn\u2019t get IP-blocked \u2014 100% success ' +
-        'across all 6 target sites, no paid proxy needed.',
-      'Schema models <strong>fractional chapter numbers</strong> (e.g. <code>66.5</code>) and per-user ' +
-        'subscriptions, batched to stay within <strong>free-tier rate limits</strong>. Validated infra choice ' +
-        'empirically: a <strong>51-hour test</strong> across <code>18 scheduled runs</code> confirmed zero ' +
-        'IP-blocking on free GitHub Actions across all 6 target sites \u2014 ruling out the need for a paid ' +
-        'anti-bot proxy. Network/DB failures retry with <strong>backoff</strong>; per-site isolation means one ' +
-        'broken source never halts the run.'
-    ],
-    gallery: [
-      { src: 'images/scrollping-logo.webp', thumb: 'images/thumb-scrollping-logo.webp', label: 'ScrollPing logo (in development)',
-        alt: 'ScrollPing logo marked in development' },
-      { src: 'images/scrollping-backend-flow.webp', thumb: 'images/thumb-scrollping-backend-flow.webp', label: 'Backend pipeline flowchart',
-        alt: 'ScrollPing backend pipeline flowchart, built and planned steps' },
-      { src: 'images/scrollping-user-flow.webp', thumb: 'images/thumb-scrollping-user-flow.webp', label: 'Planned user flow flowchart',
-        alt: 'ScrollPing planned user flow flowchart' }
-    ],
-    caseStudy: {
-      problem: 'Readers keep revisiting several manga, manhwa and novel sites to check whether a new chapter is out.',
-      constraint: 'Free-tier services only, and third-party sites that can change or fail at any time.',
-      decision: 'Test before paying: a 51-hour, 18-run test on free GitHub Actions showed no IP blocking on 6 sites, so no paid proxy. Each site is fetched and parsed on its own with retries, so one broken site does not stop the rest.',
-      resultLabel: 'status',
-      result: 'In progress. Built: fetch with retry, parsing for 4 sites, comparison against the database, novel updates, subscriber lookup and run logs. Still to be made: the scheduled run, Telegram delivery, the remaining parsers and the user-facing flow.'
-    },
-    diagrams: [
-      {
-        id: 'backend',
-        label: 'Backend pipeline',
-        caption: 'One scraper run, from schedule to notifications. Solid boxes are built; dashed boxes are still to be made.',
-        image: 'images/scrollping-backend-flow.webp',
-        imageAlt: 'Full ScrollPing backend flowchart',
-        note: 'Later (V2): a per-site pass/fail table to spot sites that keep failing, and multi-language MangaDex support.',
-        nodes: [
-          { planned: true, title: 'Scheduled trigger',
-            sub: 'A GitHub Actions cron job, with pytest and CI/CD gating every deploy. Free-tier IP viability is already tested: 6 sites, 100% pass.' },
-          { title: 'main.py starts',
-            sub: 'Loads each site\u2019s parse rules once, reads the site list from the websites table, and opens a scraper_logs row marked \u201cfail\u201d until the run finishes.',
-            exit: { label: 'if the log insert fails', tone: 'planned', text: 'Abort and alert. To be made; not handled yet.' } },
-          { divider: 'for each site' },
-          { title: 'Fetch the page',
-            sub: 'fetch_html wrapped in retry(), with a User-Agent always set.',
-            exit: { label: 'retries exhausted', tone: 'warn', text: 'Returns an empty list for this site. Non-fatal: it is tried again next run.' } },
-          { title: 'Parse chapter links',
-            sub: 'HTML sites (asura, hivetoons, kunmanga, vortex): a keyword and number regex returns candidate chapter links.',
-            exit: { label: 'to be made', tone: 'planned', text: 'MangaDex JSON dispatch, and BeautifulSoup selectors for mgeko.' } },
-          { title: 'Compare with the database',
-            sub: 'Fetches this site\u2019s tracked novels. A pure function (no I/O) then matches links to novels, extracts chapter numbers, keeps the highest per novel, and diffs against a snapshot of each novel\u2019s latest chapter.',
-            exit: { label: 'nothing parsed, or fetch fails', tone: 'warn', text: 'Returns an empty list for this site.' } },
-          { divider: 'all sites done' },
-          { title: 'Update the novels table',
-            sub: 'One batched update with every novel that has a newer chapter.',
-            exit: { label: 'if the update fails', tone: 'warn', text: 'The run ends and its scraper_logs row stays \u201cfail\u201d.' } },
-          { title: 'Find subscribers',
-            sub: 'Builds a lookup by novel_id, then one bulk Supabase query for users with reading_status = \u201creading\u201d, including their telegram_user_id.' },
-          { planned: true, title: 'Batch and send Telegram messages',
-            sub: 'Group the updates per user and send one message each.',
-            exit: { label: 'if a send fails', tone: 'planned', text: 'Retry and failure handling is still to be made. Today a missed ping would be a silent miss.' } },
-          { io: true, title: 'Mark the run successful',
-            sub: 'scraper_logs flips to \u201csuccess\u201d as the very last step of the run.' }
-        ]
-      },
-      {
-        id: 'user-flow',
-        label: 'User flow',
-        tag: 'planned',
-        caption: 'How a reader would use ScrollPing. Most of this is still to be made; the scraper behind it is the part that exists today.',
-        image: 'images/scrollping-user-flow.webp',
-        imageAlt: 'Full ScrollPing user flowchart',
-        note: 'Later (V2): scaling beyond solo use to hundreds of users, more than 6 supported sites, and multi-language chapters.',
-        nodes: [
-          { planned: true, io: true, title: 'Landing page',
-            sub: 'What ScrollPing does, which sites it supports, and a Start button.' },
-          { planned: true, title: 'Sign up and link Telegram',
-            sub: 'The user opens the bot, and the bot captures their telegram_user_id into the users table. Returning users just log in.' },
-          { planned: true, title: 'Dashboard: my tracked novels',
-            sub: 'Search or browse novels across the 6 supported sites, request one that is missing, choose a reading status, pause, or unsubscribe.' },
-          { title: 'user_subscriptions table', tag: 'database',
-            sub: 'Stores user_id, novel_id and reading_status. Every scraper run reads it, and only \u201creading\u201d novels get pings.' },
-          { title: 'Scraper run',
-            sub: 'The backend pipeline checks each site for new chapters.',
-            arrow: 'new chapter found' },
-          { planned: true, title: 'Telegram ping',
-            sub: 'One batched message per user with the novel, chapter number and link. If nothing is new, nothing is sent.' },
-          { planned: true, io: true, title: 'The reader reacts',
-            sub: 'Tap the link to read on the source site, ignore it (the next run only pings newer chapters), or use bot buttons to mute, mark as read, or change status.' }
-        ]
-      }
-    ],
-    links: [
-      { label: 'GitHub \u2197', contact: 'scrollping-github' }
     ]
   }
 ];

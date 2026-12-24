@@ -2,26 +2,26 @@
 
 > Backend-focused Computer Engineering student building geospatial and automation systems from the ground up. Open to backend / database engineering internships and entry-level jobs.
 
-Portfolio: https://portfolio-hrithik-vishs-projects.vercel.app/  
-Summary last updated: 2 November 2026
+Portfolio: https://hvcodes.me/  
+Summary last updated: 24 December 2026
 
 ## Person
-- Currently building: ScrollPing orchestration + Telegram delivery
-- Currently learning: Docker + CI/CD, to deploy ScrollPing
-- Currently solving: NeetCode 150 (currently Binary Search)
+- Latest: ScrollPing V1, released Dec 2026
+- Running: Hourly chapter checks across 9 sites
+- Currently solving: NeetCode 150
 - About: Builds end-to-end systems by working backward from real constraints: database design, server-side logic, and the automation that ties it together. Currently active in competitive hackathons and working through NeetCode 150 to sharpen fundamentals.
-- Education: BE Computer Engineering, Thakur College of Engineering and Technology, Mumbai. CGPA 8.70 (Semesters 1 to 4). Currently in Semester 5.
+- Education: BE Computer Engineering, Thakur College of Engineering and Technology, Mumbai. CGPA 8.71 (Semesters 1 to 5). Currently in Semester 6.
 - Email: hrithik.hv10@gmail.com
 - Phone: 8104288653
 - GitHub: https://github.com/Hrithik-Vish
 - LinkedIn: https://linkedin.com/in/hrithik-vish
-- Resume (PDF): https://portfolio-hrithik-vishs-projects.vercel.app/resume.pdf
+- Resume (PDF): https://hvcodes.me/resume.pdf
 
 ## Skills
 - Languages: C++, Java, Python, JavaScript
 - Backend: FastAPI, REST APIs, Testing
 - Databases: PostgreSQL, PostGIS, Supabase
-- Tools: Git, GitHub Actions
+- Tools: Git, GitHub Actions, Docker, pytest
 
 ## Achievements
 - Smart India Hackathon 2026, Internal Round: Lead, backend owner, and architect for a 6-person group building GeoCoderZ.
@@ -30,6 +30,79 @@ Summary last updated: 2 November 2026
 - Hackarena 2.0: Advanced to Round 2 Zonals; refined product scope from judge and mentor feedback.
 
 ## Projects
+
+### ScrollPing
+- Status: live
+- Summary: A free Telegram bot that messages you when a manga, manhwa or manhua you follow gets a new chapter.
+- Stack: Python, BeautifulSoup, PostgreSQL, Supabase, Telegram Bot API, GitHub Actions, Docker
+- Key numbers: 9 supported sites; 30 days burn-in before release; 732 scraper runs in burn-in; 419 test alerts sent
+- Plain-language description: Readers of manga, manhwa and manhua keep refreshing sites to see if a new chapter is out. With ScrollPing you paste a link to a series into a Telegram bot, and it messages you when a new chapter appears, with a link to the original site. Sites are checked about every hour, and trouble on one site does not stop the others.
+- Technical description: Two programs share one Supabase database: an hourly scraper on GitHub Actions and an always-on bot on Render, both on free tiers.
+- Technical description: Alerts go into a database queue before a chapter is marked as seen, so a crash does not lose them. Rows are claimed with FOR UPDATE SKIP LOCKED, retried on failure and recovered if a run dies halfway. Early-access chapters are timed per reader.
+- Technical description: Each site has its own health status, with admin alerts, a daily digest and outage notices to followers. The code went through a security audit before release and is covered by automated tests run on every push.
+- Problem: Readers keep revisiting several manga, manhwa and manhua sites to check whether a new chapter is out.
+- Constraint: Free-tier services only, and third-party sites that can change, block or fail at any time.
+- Decision: Write every alert to a queue before marking the chapter as seen, and fetch and parse each site on its own, so one broken site or a crashed run does not take the rest with it.
+- Result: A 30-day burn-in on 3 test accounts had no missed, wrongful or early alerts. Core delivery passed, with exceptions: two sites were blocked for days, and a setup mistake of mine stopped runs for 5.5 hours. Released in December 2026.
+- Website: https://scrollping.app
+- Telegram bot: https://t.me/scrollpingbot
+- Public repo: https://github.com/ScrollPing/ScrollPing
+- Image: ScrollPing welcome message in Telegram
+- Image: Adding a series to ScrollPing by pasting its link
+- Image: ScrollPing new chapter alert in Telegram
+
+#### Flowchart: Scraper run
+One hourly run, from trigger to alerts.
+
+- Hourly trigger (built): cron-job.org starts a GitHub Actions workflow.
+- Open the run log and tidy the queue (built): Recovers rows a dead run left half-sent, cancels ended subscriptions and expires stale alerts.
+- [for each site]
+- Fetch and parse (built): Retries temporary failures, then reads chapter links and lock state.
+  - Branch, site fails: Marked as failed. The other sites carry on.
+- Compare with the database (built): Finds chapters newer than the last one seen.
+- [all sites done]
+- Queue, then update (built): One queue row per chapter and reader is inserted before the series is updated.
+- Claim and send (built): Due rows are claimed, sent through Telegram and acknowledged one by one.
+  - Branch, send fails: The row stays in the queue and is retried.
+- Health and notices (built): Alerts the admin about failing sites, tells followers about long outages and closes the run log.
+
+#### Flowchart: User flow
+How a reader uses ScrollPing.
+
+- Open the bot (built): Tapping Start in Telegram is the whole sign-up.
+- Paste a link (built): /add with a series or chapter link from a supported site.
+- Manage (built): List or remove series, change reading status and early-access settings, or send feedback.
+- Get pinged (built): New chapters arrive in one message, with links to the original site.
+
+### CrashLab
+- Status: hackathon · CodeOlympics
+- Summary: Crashes a small database on purpose to find the bugs that lose your data.
+- Stack: TypeScript, Node.js, React, Vitest
+- Key numbers: 6 switchable bugs; 100K seeded cases, fixed store: no failures; 106K exhaustive crash cases; 163→2 ops after shrinking one failure
+- Plain-language description: When a computer crashes mid-save, a database can lose or damage data it said was safe. CrashLab runs a small database on a pretend disk, crashes it at chosen moments and checks what survived. When something breaks, it cuts the steps down to the fewest that still show the problem, so it is easy to understand.
+- Technical description: A deterministic test harness for a write-ahead-log key-value store. The simulated disk can drop, reorder or tear writes that were not yet synced, and the same seed always gives the same run.
+- Technical description: I built the test machinery: generator, runner, shrinker, statistics and CLI. My teammate built the system under test. Passing these finite searches is not a proof of correctness.
+- Problem: Durability bugs only show up if a crash lands at exactly the wrong moment, so normal tests rarely catch them.
+- Constraint: Every failure has to be reproducible from a seed, with no real disk, clock or randomness inside the database being tested.
+- Decision: Put the whole store on a simulated disk behind one pure function, then search many seeded workloads and shrink each failure.
+- Result: All 6 planted bugs are found in multi-crash runs, and no failures were found in the fixed store across 100,000 seeded cases.
+- Live demo: https://crashlab-codeolympics.onrender.com/
+- GitHub: https://github.com/Hrithik-Vish/CrashLab-CodeOlympics
+- Image: CrashLab Replay screen showing writes across the database files
+- Image: CrashLab Compare screen showing a failing and a passing run
+- Image: CrashLab statistics screen with failure rates per bug
+- Image: CrashLab start screen with sample traces
+
+#### Flowchart: Test loop
+What happens for each seed.
+
+- Seed (built): Decides the whole run.
+- Generate a workload (built): Operations plus the points where the disk crashes.
+- Run on the fake disk (built): Unsynced writes may be dropped, reordered or torn.
+- Recover and check (built): Compares what survived with what the store had confirmed. Continues on: failure.
+  - Branch, all rules hold: Move on to the next seed.
+- Shrink (built): Removes steps and crashes while the same failure still happens.
+- Minimal trace (built): Replayable in the web app, with a plain-words explanation.
 
 ### GeoCoderZ
 - Status: complete
@@ -67,53 +140,4 @@ What happens to every text sent to POST /resolve, one place name at a time.
 - Disambiguate & store (built): Scores the candidates by population, proximity and region hints, and returns a confidence and a reason. Then writes a new resolved_places row, followed by a new raw_name_aliases row.
 - [all names done]
 - Response assembly (built): Combines every name’s result using its original position in the text, and returns JSON per the API contract.
-
-### ScrollPing
-- Status: in progress
-- Summary: A bot that watches manga and novel sites and alerts readers on Telegram when a new chapter is out.
-- Stack: Python, PostgreSQL, Supabase, Telegram Bot API, GitHub Actions
-- Key numbers: 51h empirical IP-block test; 18 scheduled runs; 6/6 target sites, 100% success; Free tier-only by design
-- Plain-language description: Fans of manga, manhwa and web novels keep refreshing sites to check for new chapters. ScrollPing checks many of those sites automatically, and it’s being built to run on a schedule and send a Telegram message when a followed series updates. It’s designed to run entirely on free services, and one broken website can’t stop it from checking the others. Before building it this way, a 51-hour test confirmed that free hosting wouldn’t get blocked by those sites. It worked on all 6, every time.
-- Technical description: A scraper and Telegram bot being built to track manga/manhwa/novel releases across multiple sites and notify subscribers, designed to run entirely on free-tier infrastructure. A 51-hour empirical test (18 scheduled runs) confirmed free GitHub Actions infra wouldn’t get IP-blocked — 100% success across all 6 target sites, no paid proxy needed.
-- Technical description: Schema models fractional chapter numbers (e.g. 66.5) and per-user subscriptions, batched to stay within free-tier rate limits. Validated infra choice empirically: a 51-hour test across 18 scheduled runs confirmed zero IP-blocking on free GitHub Actions across all 6 target sites — ruling out the need for a paid anti-bot proxy. Network/DB failures retry with backoff; per-site isolation means one broken source never halts the run.
-- Problem: Readers keep revisiting several manga, manhwa and novel sites to check whether a new chapter is out.
-- Constraint: Free-tier services only, and third-party sites that can change or fail at any time.
-- Decision: Test before paying: a 51-hour, 18-run test on free GitHub Actions showed no IP blocking on 6 sites, so no paid proxy. Each site is fetched and parsed on its own with retries, so one broken site does not stop the rest.
-- Status detail: In progress. Built: fetch with retry, parsing for 4 sites, comparison against the database, novel updates, subscriber lookup and run logs. Still to be made: the scheduled run, Telegram delivery, the remaining parsers and the user-facing flow.
-- GitHub: https://github.com/Hrithik-Vish/ScrollPing
-- Image: ScrollPing logo marked in development
-- Image: ScrollPing backend pipeline flowchart, built and planned steps
-- Image: ScrollPing planned user flow flowchart
-
-#### Flowchart: Backend pipeline
-One scraper run, from schedule to notifications. Solid boxes are built; dashed boxes are still to be made. Later (V2): a per-site pass/fail table to spot sites that keep failing, and multi-language MangaDex support.
-
-- Scheduled trigger (planned, not built yet): A GitHub Actions cron job, with pytest and CI/CD gating every deploy. Free-tier IP viability is already tested: 6 sites, 100% pass.
-- main.py starts (built): Loads each site’s parse rules once, reads the site list from the websites table, and opens a scraper_logs row marked “fail” until the run finishes.
-  - Branch, if the log insert fails: Abort and alert. To be made; not handled yet.
-- [for each site]
-- Fetch the page (built): fetch_html wrapped in retry(), with a User-Agent always set.
-  - Branch, retries exhausted: Returns an empty list for this site. Non-fatal: it is tried again next run.
-- Parse chapter links (built): HTML sites (asura, hivetoons, kunmanga, vortex): a keyword and number regex returns candidate chapter links.
-  - Branch, to be made: MangaDex JSON dispatch, and BeautifulSoup selectors for mgeko.
-- Compare with the database (built): Fetches this site’s tracked novels. A pure function (no I/O) then matches links to novels, extracts chapter numbers, keeps the highest per novel, and diffs against a snapshot of each novel’s latest chapter.
-  - Branch, nothing parsed, or fetch fails: Returns an empty list for this site.
-- [all sites done]
-- Update the novels table (built): One batched update with every novel that has a newer chapter.
-  - Branch, if the update fails: The run ends and its scraper_logs row stays “fail”.
-- Find subscribers (built): Builds a lookup by novel_id, then one bulk Supabase query for users with reading_status = “reading”, including their telegram_user_id.
-- Batch and send Telegram messages (planned, not built yet): Group the updates per user and send one message each.
-  - Branch, if a send fails: Retry and failure handling is still to be made. Today a missed ping would be a silent miss.
-- Mark the run successful (built): scraper_logs flips to “success” as the very last step of the run.
-
-#### Flowchart: User flow (planned)
-How a reader would use ScrollPing. Most of this is still to be made; the scraper behind it is the part that exists today. Later (V2): scaling beyond solo use to hundreds of users, more than 6 supported sites, and multi-language chapters.
-
-- Landing page (planned, not built yet): What ScrollPing does, which sites it supports, and a Start button.
-- Sign up and link Telegram (planned, not built yet): The user opens the bot, and the bot captures their telegram_user_id into the users table. Returning users just log in.
-- Dashboard: my tracked novels (planned, not built yet): Search or browse novels across the 6 supported sites, request one that is missing, choose a reading status, pause, or unsubscribe.
-- user_subscriptions table [database] (built): Stores user_id, novel_id and reading_status. Every scraper run reads it, and only “reading” novels get pings.
-- Scraper run (built): The backend pipeline checks each site for new chapters. Continues on: new chapter found.
-- Telegram ping (planned, not built yet): One batched message per user with the novel, chapter number and link. If nothing is new, nothing is sent.
-- The reader reacts (planned, not built yet): Tap the link to read on the source site, ignore it (the next run only pings newer chapters), or use bot buttons to mute, mark as read, or change status.
 

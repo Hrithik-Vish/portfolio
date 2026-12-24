@@ -5,18 +5,18 @@
   Everything here must match what the visible page says.
 */
 const fs = require('fs'), vm = require('vm');
-const SITE = 'https://portfolio-hrithik-vishs-projects.vercel.app/';   // change when the custom domain is live
-const UPDATED = '2 November 2026';
+const SITE = 'https://hvcodes.me/';   
+const UPDATED = '24 December 2026';
 
 const person = {
   name: 'Hrithik Vishwakarma',
   headline: 'Backend-focused Computer Engineering student building geospatial and automation systems from the ground up.',
   seeking: 'Open to backend / database engineering internships and entry-level jobs.',
-  building: 'ScrollPing orchestration + Telegram delivery',
-  learning: 'Docker + CI/CD, to deploy ScrollPing',
-  solving: 'NeetCode 150 (currently Binary Search)',
+  latest: 'ScrollPing V1, released Dec 2026',
+  running: 'Hourly chapter checks across 9 sites',
+  solving: 'NeetCode 150',
   about: 'Builds end-to-end systems by working backward from real constraints: database design, server-side logic, and the automation that ties it together. Currently active in competitive hackathons and working through NeetCode 150 to sharpen fundamentals.',
-  education: { school: 'Thakur College of Engineering and Technology, Mumbai', degree: 'BE Computer Engineering', cgpa: 'CGPA 8.70 (Semesters 1 to 4)', now: 'Currently in Semester 5' },
+  education: { school: 'Thakur College of Engineering and Technology, Mumbai', degree: 'BE Computer Engineering', cgpa: 'CGPA 8.71 (Semesters 1 to 5)', now: 'Currently in Semester 6' },
   email: 'hrithik.hv10@gmail.com', phone: '8104288653',
   github: 'https://github.com/Hrithik-Vish', linkedin: 'https://linkedin.com/in/hrithik-vish', resume: SITE + 'resume.pdf'
 };
@@ -27,9 +27,11 @@ const achievements = [
   ['Hackarena 2.0', 'Advanced to Round 2 Zonals; refined product scope from judge and mentor feedback.']
 ];
 const skills = { Languages: ['C++', 'Java', 'Python', 'JavaScript'], Backend: ['FastAPI', 'REST APIs', 'Testing'],
-  Databases: ['PostgreSQL', 'PostGIS', 'Supabase'], Tools: ['Git', 'GitHub Actions'] };
+  Databases: ['PostgreSQL', 'PostGIS', 'Supabase'], Tools: ['Git', 'GitHub Actions', 'Docker', 'pytest'] };
 const links = { 'geocoderz-demo': 'https://place-name-queries.vercel.app/', 'geocoderz-github': 'https://github.com/Hrithik-Vish/GeoCoderZ',
-  'scrollping-github': 'https://github.com/Hrithik-Vish/ScrollPing' };
+  'scrollping-site': 'https://scrollping.app', 'scrollping-bot': 'https://t.me/scrollpingbot',
+  'scrollping-github': 'https://github.com/ScrollPing/ScrollPing',
+  'crashlab-demo': 'https://crashlab-codeolympics.onrender.com/', 'crashlab-github': 'https://github.com/Hrithik-Vish/CrashLab-CodeOlympics' };
 
 const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync('projects.js', 'utf8'), ctx);
 const projects = ctx.window.PROJECTS;
@@ -63,7 +65,7 @@ function html() {
     '<p>This section is a plain-text copy of the page for crawlers and tools that do not run JavaScript. It is shown only when JavaScript is off, and it matches the visible page. Summary last updated: ' + UPDATED + '.</p>',
     '<h3>Person</h3><ul>',
     `<li>Name: ${esc(person.name)}</li><li>Headline: ${esc(person.headline)}</li><li>Availability: ${esc(person.seeking)}</li>`,
-    `<li>Currently building: ${esc(person.building)}</li><li>Currently learning: ${esc(person.learning)}</li><li>Currently solving: ${esc(person.solving)}</li>`,
+    `<li>Latest: ${esc(person.latest)}</li><li>Running: ${esc(person.running)}</li><li>Currently solving: ${esc(person.solving)}</li>`,
     `<li>About: ${esc(person.about)}</li>`,
     `<li>Education: ${esc(person.education.degree)}, ${esc(person.education.school)}. ${esc(person.education.cgpa)}. ${esc(person.education.now)}.</li>`,
     `<li>Email: <a href="mailto:${person.email}">${person.email}</a></li><li>Phone: ${person.phone}</li>`,
@@ -105,7 +107,7 @@ function jsonld() {
 
 function md() {
   const M = [`# ${person.name}`, '', `> ${person.headline} ${person.seeking}`, '', `Portfolio: ${SITE}  `, `Summary last updated: ${UPDATED}`, '',
-    '## Person', `- Currently building: ${person.building}`, `- Currently learning: ${person.learning}`, `- Currently solving: ${person.solving}`, `- About: ${person.about}`,
+    '## Person', `- Latest: ${person.latest}`, `- Running: ${person.running}`, `- Currently solving: ${person.solving}`, `- About: ${person.about}`,
     `- Education: ${person.education.degree}, ${person.education.school}. ${person.education.cgpa}. ${person.education.now}.`,
     `- Email: ${person.email}`, `- Phone: ${person.phone}`, `- GitHub: ${person.github}`, `- LinkedIn: ${person.linkedin}`, `- Resume (PDF): ${person.resume}`, '',
     '## Skills', ...Object.entries(skills).map(([k, v]) => `- ${k}: ${v.join(', ')}`), '',

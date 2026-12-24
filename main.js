@@ -1,38 +1,135 @@
+/* ---------- Boot intro: a short startup log, then the name is typed into the real hero heading ----------
+   Plays in full once per visit (see the head script in index.html). Clicking "hv." replays it. */
 (function() {
-  var html = document.documentElement;
-  if (!html.classList.contains('intro-pending')) return;
+  var root = document.documentElement;
   var h1 = document.querySelector('h1.hero-name');
-  if (!h1) { html.classList.remove('intro-pending'); return; }
+  var mark = document.querySelector('.nav-mark');
+  if (!h1) { root.classList.remove('intro-pending'); return; }
 
-  var full = h1.textContent.trim();
-  h1.setAttribute('aria-label', full);
-  h1.innerHTML = '<span class="name-ghost" aria-hidden="true"></span>' +
-    '<span class="name-typed" aria-hidden="true"><span class="name-text"></span><span class="name-cursor"></span></span>';
-  h1.querySelector('.name-ghost').textContent = full;
-  var textEl = h1.querySelector('.name-text');
+  var NAME = h1.textContent.trim();
+  var GREETINGS = [['hello', 'en'], ['नमस्ते', 'hi'], ['bonjour', 'fr'], ['hola', 'es'],
+                   ['ciao', 'it'], ['hallo', 'de'], ['こんにちは', 'ja'], ['你好', 'zh']];
+  var run = 0, timers = [], boot, log, skip, t0;
 
-  var finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    h1.removeAttribute('aria-label');
-    h1.textContent = full;
-    html.classList.remove('intro-pending');
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
   }
-
-  var i = 0;
-  function typeNext() {
-    if (finished) return;
-    if (i < full.length) {
-      i++;
-      textEl.textContent = full.slice(0, i);
-      setTimeout(typeNext, full.charAt(i - 1) === ' ' ? 150 : 45 + Math.random() * 50);
-    } else {
-      setTimeout(finish, 650);
+  function wait(ms) { return new Promise(function(r) { timers.push(setTimeout(r, ms)); }); }
+  function stop() { run++; timers.forEach(clearTimeout); timers = []; }
+  function place() {
+    if (!log) return;
+    var r = h1.getBoundingClientRect();
+    log.style.left = r.left + 'px';
+    log.style.width = (window.innerWidth - r.left) + 'px';
+    log.style.height = Math.max(0, r.top - 6) + 'px';
+  }
+  function line(text, cls, ok, lang) {
+    var d = el('div', cls), body = el('bdi', '', text);
+    if (lang) body.lang = lang;
+    if (ok) {
+      d.appendChild(el('i', '', ((performance.now() - t0) / 1000).toFixed(2)));
+      d.appendChild(el('b', '', '[ ok ]'));
     }
+    d.appendChild(body);
+    log.appendChild(d);
+    return d;
   }
-  setTimeout(typeNext, 600);
-  setTimeout(finish, 8000); // safety net: never leave the page hidden
+  function removeLayer() {
+    [boot, log, skip].forEach(function(n) { if (n) n.remove(); });
+    boot = log = skip = null;
+    root.classList.remove('booting');
+  }
+  function finish() {
+    if (!boot) return;
+    stop();
+    h1.textContent = NAME;
+    h1.removeAttribute('aria-label');
+    boot.classList.add('out');
+    log.classList.add('out');
+    skip.remove();
+    h1.parentNode.classList.add('rise');
+    root.classList.remove('intro-pending');
+    timers.push(setTimeout(removeLayer, 500));
+  }
+
+  async function play() {
+    stop();
+    removeLayer();
+    var id = run;
+    var alive = function() { return id === run; };
+    try { sessionStorage.setItem('hv-booted', '1'); } catch (e) {}
+    h1.parentNode.classList.remove('rise');
+    window.scrollTo(0, 0);
+
+    boot = el('div', 'boot-screen');
+    log = el('div', 'boot-log');
+    skip = el('button', 'boot-skip', 'skip');
+    skip.type = 'button';
+    skip.addEventListener('click', finish);
+    log.setAttribute('aria-hidden', 'true');
+    document.body.append(boot, log, skip);
+    root.classList.add('intro-pending', 'booting');
+
+    var typed = el('span'), cursor = el('span', 'boot-cursor'), rest = el('span', 'boot-rest', NAME);
+    h1.setAttribute('aria-label', NAME);
+    h1.textContent = '';
+    h1.append(typed, rest);
+    place();
+    t0 = performance.now();
+
+    var steps = [['starting portfolio', 220], ['loading config', 160]];
+    GREETINGS.forEach(function(g, i) {
+      var pace = Math.round(170 - 80 * Math.sin(Math.PI * i / (GREETINGS.length - 1)));
+      steps.push([g[0], pace, g[1]]);
+    });
+    for (var i = 0; i < steps.length; i++) {
+      line(steps[i][0], '', true, steps[i][2]);
+      await wait(steps[i][1]);
+      if (!alive()) return;
+    }
+    var count = (window.PROJECTS || []).length;
+    var status = line('loading projects (' + count + ')', '', true).querySelector('b');
+    status.textContent = '[ .. ]';
+    status.className = 'wait';
+    await wait(320); if (!alive()) return;
+    status.textContent = '[ ok ]';
+    status.className = '';
+    await wait(90); if (!alive()) return;
+    line('ready in ' + ((performance.now() - t0) / 1000).toFixed(1) + 's', '', true);
+    await wait(220); if (!alive()) return;
+    line('hello', 'say');
+    await wait(140); if (!alive()) return;
+    line("I'm", 'say');
+    await wait(170); if (!alive()) return;
+
+    h1.insertBefore(cursor, rest);
+    for (var c = 1; c <= NAME.length; c++) {
+      typed.textContent = NAME.slice(0, c);
+      rest.textContent = NAME.slice(c);
+      await wait(NAME[c - 1] === ' ' ? 80 : 38);
+      if (!alive()) return;
+    }
+    await wait(260);
+    if (alive()) finish();
+  }
+
+  window.addEventListener('resize', place);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') finish(); });
+  if (mark) {
+    mark.title = 'Replay intro';
+    mark.addEventListener('click', function(e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      play();
+    });
+  }
+  if (root.classList.contains('intro-pending')) {
+    var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    Promise.race([fonts, new Promise(function(r) { setTimeout(r, 1200); })]).then(play);
+  }
 })();
 
 (function() {
@@ -646,10 +743,30 @@
       url: 'https://github.com/Hrithik-Vish/GeoCoderZ',
       body: 'Open the <strong>GeoCoderZ</strong> repo on GitHub?'
     },
+    'scrollping-site': {
+      label: 'website',
+      url: 'https://scrollping.app',
+      body: 'Open <strong>scrollping.app</strong> in a new tab?'
+    },
+    'scrollping-bot': {
+      label: 'bot',
+      url: 'https://t.me/scrollpingbot',
+      body: 'Open <strong>@ScrollPingBot</strong> on Telegram?'
+    },
     'scrollping-github': {
       label: 'GitHub',
-      url: 'https://github.com/Hrithik-Vish/ScrollPing',
-      body: 'Open the <strong>ScrollPing</strong> repo on GitHub?'
+      url: 'https://github.com/ScrollPing/ScrollPing',
+      body: 'Open the public <strong>ScrollPing</strong> repo on GitHub?'
+    },
+    'crashlab-demo': {
+      label: 'live demo',
+      url: 'https://crashlab-codeolympics.onrender.com/',
+      body: 'Open the <strong>CrashLab</strong> live demo in a new tab?'
+    },
+    'crashlab-github': {
+      label: 'GitHub',
+      url: 'https://github.com/Hrithik-Vish/CrashLab-CodeOlympics',
+      body: 'Open the <strong>CrashLab</strong> repo on GitHub?'
     }
   };
 
@@ -702,7 +819,7 @@
 })();
 
 /* ---------- In-page section links: scroll smoothly without writing #hash into the URL ----------
-   Keeps the address clean, so a reload always replays the intro. Project links (#geocoderz, ...)
+   Keeps the address clean, so a reload never lands on a section. Project links (#geocoderz, ...)
    have no matching element, so they fall through to the project router above. */
 (function() {
   document.addEventListener('click', function(e) {
