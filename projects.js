@@ -59,6 +59,10 @@ window.PROJECTS = [
         'The code went through a security audit before release and is covered by automated tests run on every push.'
     ],
     gallery: [
+      { src: 'images/scrollping-landing.webp', thumb: 'images/thumb-scrollping-landing.webp', label: 'Website',
+        alt: 'ScrollPing landing page on desktop' },
+      { src: 'images/scrollping-landing-mobile.webp', thumb: 'images/thumb-scrollping-landing-mobile.webp', label: 'Website on phone',
+        alt: 'ScrollPing landing page on a phone' },
       { src: 'images/scrollping-start.webp', thumb: 'images/thumb-scrollping-start.webp', label: 'Starting the bot',
         alt: 'ScrollPing welcome message in Telegram' },
       { src: 'images/scrollping-add.webp', thumb: 'images/thumb-scrollping-add.webp', label: 'Following a series',
@@ -73,6 +77,18 @@ window.PROJECTS = [
       result: 'A 30-day burn-in on 3 test accounts had no missed, wrongful or early alerts. Core delivery passed, with exceptions: two sites were blocked for days, and a setup mistake of mine stopped runs for 5.5 hours. Released in December 2026.'
     },
     diagrams: [
+      {
+        id: 'overview',
+        label: 'System overview',
+        caption: 'The main parts and how they connect.',
+        nodes: [
+          { io: true, title: 'cron-job.org', sub: 'Triggers a check every hour.' },
+          { title: 'Scraper on GitHub Actions', sub: 'Reads the 9 sites and queues alerts for new chapters.' },
+          { title: 'Supabase (PostgreSQL)', sub: 'Holds series, readers and the alert queue.' },
+          { title: 'Alerts go out through Telegram', sub: 'The scraper takes due alerts from the queue and sends them with the Bot API.' },
+          { io: true, title: 'Reader', sub: 'Gets alerts, and manages series through the bot on Render, which reads and writes the same database.' }
+        ]
+      },
       {
         id: 'backend',
         label: 'Scraper run',

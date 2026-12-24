@@ -389,10 +389,19 @@
 <li>Website: <a href="https://scrollping.app">https://scrollping.app</a></li>
 <li>Telegram bot: <a href="https://t.me/scrollpingbot">https://t.me/scrollpingbot</a></li>
 <li>Public repo: <a href="https://github.com/ScrollPing/ScrollPing">https://github.com/ScrollPing/ScrollPing</a></li>
+<li>Image: ScrollPing landing page on desktop</li>
+<li>Image: ScrollPing landing page on a phone</li>
 <li>Image: ScrollPing welcome message in Telegram</li>
 <li>Image: Adding a series to ScrollPing by pasting its link</li>
 <li>Image: ScrollPing new chapter alert in Telegram</li>
 </ul>
+<h5>Flowchart: System overview</h5><p>The main parts and how they connect.</p><ol>
+<li>cron-job.org (built): Triggers a check every hour.</li>
+<li>Scraper on GitHub Actions (built): Reads the 9 sites and queues alerts for new chapters.</li>
+<li>Supabase (PostgreSQL) (built): Holds series, readers and the alert queue.</li>
+<li>Alerts go out through Telegram (built): The scraper takes due alerts from the queue and sends them with the Bot API.</li>
+<li>Reader (built): Gets alerts, and manages series through the bot on Render, which reads and writes the same database.</li>
+</ol>
 <h5>Flowchart: Scraper run</h5><p>One hourly run, from trigger to alerts.</p><ol>
 <li>Hourly trigger (built): cron-job.org starts a GitHub Actions workflow.</li>
 <li>Open the run log and tidy the queue (built): Recovers rows a dead run left half-sent, cancels ended subscriptions and expires stale alerts.</li>

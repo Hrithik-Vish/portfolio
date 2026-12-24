@@ -47,9 +47,20 @@ Summary last updated: 24 December 2026
 - Website: https://scrollping.app
 - Telegram bot: https://t.me/scrollpingbot
 - Public repo: https://github.com/ScrollPing/ScrollPing
+- Image: ScrollPing landing page on desktop
+- Image: ScrollPing landing page on a phone
 - Image: ScrollPing welcome message in Telegram
 - Image: Adding a series to ScrollPing by pasting its link
 - Image: ScrollPing new chapter alert in Telegram
+
+#### Flowchart: System overview
+The main parts and how they connect.
+
+- cron-job.org (built): Triggers a check every hour.
+- Scraper on GitHub Actions (built): Reads the 9 sites and queues alerts for new chapters.
+- Supabase (PostgreSQL) (built): Holds series, readers and the alert queue.
+- Alerts go out through Telegram (built): The scraper takes due alerts from the queue and sends them with the Bot API.
+- Reader (built): Gets alerts, and manages series through the bot on Render, which reads and writes the same database.
 
 #### Flowchart: Scraper run
 One hourly run, from trigger to alerts.
