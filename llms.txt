@@ -12,7 +12,6 @@ Summary last updated: 24 December 2026
 - About: Builds end-to-end systems by working backward from real constraints: database design, server-side logic, and the automation that ties it together. Currently active in competitive hackathons and working through NeetCode 150 to sharpen fundamentals.
 - Education: BE Computer Engineering, Thakur College of Engineering and Technology, Mumbai. CGPA 8.71 (Semesters 1 to 5). Currently in Semester 6.
 - Email: hrithik.hv10@gmail.com
-- Phone: 8104288653
 - GitHub: https://github.com/Hrithik-Vish
 - LinkedIn: https://linkedin.com/in/hrithik-vish
 - Resume (PDF): https://hvcodes.me/resume.pdf

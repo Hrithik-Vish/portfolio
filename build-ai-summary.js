@@ -17,7 +17,7 @@ const person = {
   solving: 'NeetCode 150',
   about: 'Builds end-to-end systems by working backward from real constraints: database design, server-side logic, and the automation that ties it together. Currently active in competitive hackathons and working through NeetCode 150 to sharpen fundamentals.',
   education: { school: 'Thakur College of Engineering and Technology, Mumbai', degree: 'BE Computer Engineering', cgpa: 'CGPA 8.71 (Semesters 1 to 5)', now: 'Currently in Semester 6' },
-  email: 'hrithik.hv10@gmail.com', phone: '8104288653',
+  email: 'hrithik.hv10@gmail.com',
   github: 'https://github.com/Hrithik-Vish', linkedin: 'https://linkedin.com/in/hrithik-vish', resume: SITE + 'resume.pdf'
 };
 const achievements = [
@@ -68,7 +68,7 @@ function html() {
     `<li>Latest: ${esc(person.latest)}</li><li>Running: ${esc(person.running)}</li><li>Currently solving: ${esc(person.solving)}</li>`,
     `<li>About: ${esc(person.about)}</li>`,
     `<li>Education: ${esc(person.education.degree)}, ${esc(person.education.school)}. ${esc(person.education.cgpa)}. ${esc(person.education.now)}.</li>`,
-    `<li>Email: <a href="mailto:${person.email}">${person.email}</a></li><li>Phone: ${person.phone}</li>`,
+    `<li>Email: <a href="mailto:${person.email}">${person.email}</a></li>`,
     `<li>GitHub: <a href="${person.github}">${person.github}</a></li><li>LinkedIn: <a href="${person.linkedin}">${person.linkedin}</a></li>`,
     `<li>Resume (PDF): <a href="${person.resume}">${person.resume}</a></li></ul>`,
     '<h3>Skills</h3><ul>' + Object.entries(skills).map(([k, v]) => `<li>${k}: ${v.join(', ')}</li>`).join('') + '</ul>',
@@ -109,7 +109,7 @@ function md() {
   const M = [`# ${person.name}`, '', `> ${person.headline} ${person.seeking}`, '', `Portfolio: ${SITE}  `, `Summary last updated: ${UPDATED}`, '',
     '## Person', `- Latest: ${person.latest}`, `- Running: ${person.running}`, `- Currently solving: ${person.solving}`, `- About: ${person.about}`,
     `- Education: ${person.education.degree}, ${person.education.school}. ${person.education.cgpa}. ${person.education.now}.`,
-    `- Email: ${person.email}`, `- Phone: ${person.phone}`, `- GitHub: ${person.github}`, `- LinkedIn: ${person.linkedin}`, `- Resume (PDF): ${person.resume}`, '',
+    `- Email: ${person.email}`, `- GitHub: ${person.github}`, `- LinkedIn: ${person.linkedin}`, `- Resume (PDF): ${person.resume}`, '',
     '## Skills', ...Object.entries(skills).map(([k, v]) => `- ${k}: ${v.join(', ')}`), '',
     '## Achievements', ...achievements.map(a => `- ${a[0]}: ${a[1]}`), '', '## Projects', ''];
   projModel.forEach(p => {

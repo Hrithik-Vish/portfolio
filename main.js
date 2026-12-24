@@ -727,12 +727,6 @@
       mobileBody: 'Open your mail app to write to <strong>hrithik.hv10@gmail.com</strong>?',
       copyValue: 'hrithik.hv10@gmail.com'
     },
-    phone: {
-      label: 'Phone',
-      url: 'tel:+918104288653',
-      body: 'Call <strong>+91 81042 88653</strong>?',
-      copyValue: '+91 81042 88653'
-    },
     'geocoderz-demo': {
       label: 'live demo',
       url: 'https://place-name-queries.vercel.app/',
